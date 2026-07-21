@@ -1,0 +1,7 @@
+export * from './user.interface'
+export * from './brand.interface'
+export * from './category.interface'
+export * from './product.interface'
+export * from './auth.interface'
+export * from './pagination.interface'
+export * from './multer.interface'
