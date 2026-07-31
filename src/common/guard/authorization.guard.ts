@@ -3,7 +3,8 @@ import { Reflector } from '@nestjs/core';
 import { roleName } from "../decorator/role.decorator";
 import { RoleEnum } from '../enums';
 import { HUserDocument } from 'src/model';
-import { IAuthReq } from '../interfaces';
+import { CxtType, IAuthReq, IAuthSocket } from '../interfaces';
+import { GqlExecutionContext } from '@nestjs/graphql';
 
 @Injectable()
 export class AuthorizationGuard implements CanActivate {
@@ -17,11 +18,18 @@ export class AuthorizationGuard implements CanActivate {
     const roles = this.reflector.getAllAndOverride<RoleEnum[]>(
       roleName,
       [context.getHandler(), context.getClass()],
-    ); let user!: HUserDocument;
+    );
+    let user!: HUserDocument;
 
-    switch (context.getType()) {
+    switch (context.getType<CxtType>()) {
       case "http":
         user = (context.switchToHttp().getRequest() as IAuthReq).credentials.user
+        break;
+      case "graphql":
+        user = (GqlExecutionContext.create(context).getContext().req as IAuthReq).credentials.user
+        break;
+      case "ws":
+        user = (context.switchToWs().getClient() as IAuthSocket).credentials.user
         break;
 
     }

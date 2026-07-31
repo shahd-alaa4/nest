@@ -1,7 +1,7 @@
 export const PORT = process.env.PORT ?? 8000
 
 export const DB_URI = process.env.DB_URI as string
-export const REDIS_URI = process.env.REDIS_URI as string 
+export const REDIS_URI = process.env.REDIS_URI as string
 
 export const EMAIL_USER = process.env.EMAIL_USER as string
 export const EMAIL_PASS = process.env.EMAIL_PASS as string

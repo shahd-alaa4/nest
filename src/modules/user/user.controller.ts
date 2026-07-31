@@ -5,7 +5,7 @@ import { RoleEnum } from "src/common/enums"
 import { type HUserDocument } from "src/model"
 import type { Request } from "express"
 import type { IFile, IUser } from "src/common/interfaces"
-import { AnyFilesInterceptor, FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from "@nestjs/platform-express"
+import { AnyFilesInterceptor, FileInterceptor, FilesInterceptor } from "@nestjs/platform-express"
 import { cloudMulter, fileFieldValidation } from "src/common/utils"
 
 @Controller("user")

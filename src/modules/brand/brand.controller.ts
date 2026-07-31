@@ -53,12 +53,12 @@ export class BrandController {
   }
 
 
-@Delete(':brandId')
-@Auth([RoleEnum.ADMIN])
-remove(
-  @User() user: HUserDocument,
-  @Param() params: UpdateBrandParamsDto,
-) {
-  return this.brandService.remove(params,user);
-}
+  @Delete(':brandId')
+  @Auth([RoleEnum.ADMIN])
+  remove(
+    @User() user: HUserDocument,
+    @Param() params: UpdateBrandParamsDto,
+  ) {
+    return this.brandService.remove(params, user);
+  }
 }

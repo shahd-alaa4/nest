@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UploadedFiles } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFiles, Query } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto, UpdateProductParamsDto } from './dto/update-product.dto';
@@ -7,7 +7,9 @@ import { cloudMulter, fileFieldValidation } from 'src/common/utils';
 import { Auth, User } from 'src/common/decorator';
 import { RoleEnum } from 'src/common/enums';
 import type { HUserDocument } from 'src/model';
-import { IFile } from 'src/common/interfaces';
+import { IFile, IPaginate, IProduct } from 'src/common/interfaces';
+import { CustomCacheInterceptor } from 'src/common/interceptor/cache.interceptor';
+import { paginateDto } from 'src/common/dto';
 
 @Controller('product')
 export class ProductController {
@@ -32,9 +34,10 @@ export class ProductController {
     return await this.productService.create(createProductDto, user, files);
   }
 
+  @UseInterceptors(CustomCacheInterceptor)
   @Get()
-  findAll() {
-    return this.productService.findAll();
+  async findAll(@Query() query: paginateDto): Promise<IPaginate<IProduct>> {
+    return await this.productService.findAll(query);
   }
 
   @Get(':id')
@@ -61,12 +64,12 @@ export class ProductController {
     return this.productService.update(params, updateProductDto, user, files);
   }
 
-@Delete(':productId')
-@Auth([RoleEnum.ADMIN])
-remove(
-  @User() user: HUserDocument,
-  @Param() params: UpdateProductParamsDto,
-) {
-  return this.productService.remove(params,user);
-}
+  @Delete(':productId')
+  @Auth([RoleEnum.ADMIN])
+  remove(
+    @User() user: HUserDocument,
+    @Param() params: UpdateProductParamsDto,
+  ) {
+    return this.productService.remove(params, user);
+  }
 }

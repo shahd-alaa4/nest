@@ -1,4 +1,3 @@
-import { Types } from "mongoose";
 import { GenderEnum, LanguageEnum, ProviderEnum, RoleEnum } from "../enums";
 
 export interface IUser {

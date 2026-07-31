@@ -3,7 +3,6 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { compare, hash } from "bcrypt";
 import { ConfigService } from '@nestjs/config';
 import { ENC_SECRET_KEY } from 'src/config';
-import { IV_LENGTH } from './../../../config/config';
 
 
 @Injectable()

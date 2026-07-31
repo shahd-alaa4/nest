@@ -13,7 +13,7 @@ export interface ICategory {
   deletedAt?: Date;
   restoredAt?: Date;
 
-  creadedBy?: Types.ObjectId | IUser;
+  createdBy?: Types.ObjectId | IUser;
   updatedBy?: Types.ObjectId | IUser;
   brandIds?: Types.ObjectId[] | IBrand[];
 

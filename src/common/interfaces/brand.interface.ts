@@ -12,7 +12,7 @@ export interface IBrand {
   deletedAt?: Date;
   restoredAt?: Date;
 
-  creadedBy?: Types.ObjectId | IUser;
+  createdBy?: Types.ObjectId | IUser;
   updatedBy?: Types.ObjectId | IUser;
 
 }

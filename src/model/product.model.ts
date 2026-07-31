@@ -1,4 +1,4 @@
-import { MongooseModule, Prop, Schema, SchemaFactory, Virtual } from '@nestjs/mongoose';
+import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import { IBrand, ICategory, IProduct, IUser } from 'src/common/interfaces';
 import { generateSlug } from 'src/common/utils';
@@ -29,11 +29,11 @@ export class Product implements IProduct {
     image?: string;
     @Prop({ type: [String] })
     gallery?: string[];
-    @Prop({ type: Types.ObjectId, ref: "USERS", required: true })
-    creadedBy!: Types.ObjectId | IUser;
-    @Prop({ type: Types.ObjectId, ref: "USERS" })
+    @Prop({ type: Types.ObjectId, ref: "User", required: true })
+    createdBy!: Types.ObjectId | IUser;
+    @Prop({ type: Types.ObjectId, ref: "User" })
     updatedBy?: Types.ObjectId | IUser | undefined;
-    @Prop([{ type: Types.ObjectId, ref: "USERS" }])
+    @Prop([{ type: Types.ObjectId, ref: "User" }])
     notifyUsers?: Types.ObjectId[] | IUser[] | undefined;
     @Prop({ type: Date })
     deletedAt?: Date;

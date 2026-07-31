@@ -27,10 +27,10 @@ export interface IProduct {
   deletedAt?: Date;
   restoredAt?: Date;
 
-  creadedBy?: Types.ObjectId | IUser;
+  createdBy?: Types.ObjectId | IUser;
   updatedBy?: Types.ObjectId | IUser;
   notifyUsers?: Types.ObjectId[] | IUser[];
 
-  creadedAt?: Date;
+  createdAt?: Date;
   updatedAt?: Date;
 }

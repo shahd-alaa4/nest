@@ -11,6 +11,14 @@ import { AuthenticationMudule } from './modules/authentication/authentication.mo
 import { SharedAuthenticationModule } from './common/modules';
 import { S3Service } from './common/service';
 import { BrandModule } from './modules/brand/brand.module';
+import { CacheModule } from '@nestjs/cache-manager';
+import { GraphQLModule } from '@nestjs/graphql';
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { join } from 'path';
+import { CouponModule } from './modules/coupon/coupon.module';
+import { OrderModule } from './modules/order/order.module';
+import { RealtimeModule } from './modules/realtime/realtime.module';
+import { CartModule } from './modules/cart/cart.module';
 
 @Module({
   imports: [
@@ -35,13 +43,25 @@ import { BrandModule } from './modules/brand/brand.module';
       }),
       inject: [ConfigService],
     }),
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+      graphiql: true
+    }),
+    CacheModule.register({
+      isGlobal: true,
+      ttl: 10000
+    }),
+    RealtimeModule,
+    OrderModule,
+    CouponModule,
     SharedAuthenticationModule,
     AuthenticationMudule,
     UserMudule,
     ProductModule,
     CategoryModule,
     BrandModule,
-
+    CartModule
   ],
   controllers: [AppController],
   providers: [AppService, S3Service],

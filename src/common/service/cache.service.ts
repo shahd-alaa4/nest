@@ -15,6 +15,11 @@ export class CacheService {
         this.handelEvents()
     }
 
+
+    getCachKey(value: string, userId?: string) {
+        return userId ? `REQUEST::${value}::${userId}` : `REQUEST::${value}`
+    }
+
     private handelEvents() {
         this.client.on("error", (error) => { console.log(`Redise error ${error}`); })
         this.client.on("ready", () => { console.log(`Redise is ready`); })
@@ -215,8 +220,24 @@ export class CacheService {
         return await this.client.del(this.FCM_key(userId));
     }
 
-
-
+    socketKey(userId: Types.ObjectId | string) {
+        return `user:sockets:${userId.toString()}`
+    }
+    async addSocket(userId: Types.ObjectId | string, socketId: string) {
+        return await this.client.sAdd(this.socketKey(userId), socketId)
+    }
+    async removeSocket(userId: Types.ObjectId | string, socketId: string) {
+        return await this.client.sRem(this.socketKey(userId), socketId)
+    }
+    async getSocket(userId: Types.ObjectId | string) {
+        return await this.client.sMembers(this.socketKey(userId))
+    }
+    async hasSocket(userId: Types.ObjectId | string) {
+        return await this.client.sCard(this.socketKey(userId))
+    }
+    async removeUser(userId: Types.ObjectId | string) {
+        return await this.client.del(this.socketKey(userId))
+    }
 
 
 

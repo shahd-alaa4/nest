@@ -1,0 +1,47 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type SayHiResponse {
+  message: String!
+  age: Int
+}
+
+type OneProductResponse {
+  _id: ID!
+  brandId: ID!
+  categoryId: ID!
+  createdBy: ID!
+  updatedBy: ID
+  notifyUsers: [ID!]
+  originalPrice: Float!
+  discountPercent: Float!
+  salePrice: Float!
+  finalPrice: Float!
+  stock: Int!
+  rating: Int
+  createdAt: String!
+  updatedAt: String
+  deletedAt: String
+  restoredAt: String
+  description: String!
+  name: String!
+  slug: String!
+  productId: String!
+  gallery: [String!]
+  image: String!
+}
+
+type paginateProductResponse {
+  docs: [OneProductResponse!]!
+  currentPage: Int
+  Pages: Int
+  size: Int
+}
+
+type Query {
+  allProducts(page: Int, size: Int, search: Int): paginateProductResponse!
+
+  """FIRST API"""
+  sayHi(name: String, age: Int): [SayHiResponse!]!
+}

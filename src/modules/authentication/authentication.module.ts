@@ -1,7 +1,7 @@
 import { MiddlewareConsumer, Module, RequestMethod } from "@nestjs/common";
 import { AuthenticationService } from "./authentication.service";
 import { AuthenticationController } from "./authentication.controller";
-import { EmailService, TokenService } from "src/common/service";
+import { EmailService } from "src/common/service";
 import { SecurityService } from "src/common/service/security/security.service";
 import { defaultLanguage } from "src/common/middleware";
 

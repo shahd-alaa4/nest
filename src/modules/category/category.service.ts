@@ -8,6 +8,7 @@ import { HUserDocument } from 'src/model';
 import { ICategory, IFile } from 'src/common/interfaces';
 import { Types } from 'mongoose';
 import { generateSlug } from 'src/common/utils';
+import { toObjectId } from 'src/common/utils/objectId';
 
 @Injectable()
 export class CategoryService {
@@ -19,7 +20,7 @@ export class CategoryService {
   ) { }
 
   async create({ name, brandIds }: CreateCategoryDto, user: HUserDocument, file?: IFile): Promise<ICategory> {
-    brandIds = brandIds?.map((ele) => new Types.ObjectId(ele));
+    brandIds = brandIds?.map(ele => toObjectId(ele as unknown as string),) ?? []
 
     const checkDuplicated = await this.categoryRepository.findOne({ filter: { name, paranoid: false } })
     if (checkDuplicated) {
@@ -42,7 +43,7 @@ export class CategoryService {
         name,
         image,
         brandIds,
-        creadedBy: user._id
+        createdBy: user._id
       }
     })
 
@@ -72,8 +73,10 @@ export class CategoryService {
     file?: IFile
   ): Promise<ICategory> {
 
-    categoryId = new Types.ObjectId(categoryId);
-    brandIds = brandIds?.map((ele) => new Types.ObjectId(ele));
+
+    categoryId = toObjectId(categoryId as unknown as string);
+
+    brandIds = brandIds.map(ele => toObjectId(ele as unknown as string));
 
     if (name) {
       const checkDuplicated = await this.categoryRepository.findOne({
@@ -150,32 +153,32 @@ export class CategoryService {
 
 
 
-async  remove({ categoryId }: UpdateCategoryParamsDto,user:HUserDocument):Promise<ICategory>{
-const category = await this.categoryRepository.findOneAndUpdate({
-  filter: {
-    _id: new Types.ObjectId(categoryId)
-  },
-  update: {
-    deletedAt: new Date(),
-    updatedBy: user._id
+  async remove({ categoryId }: UpdateCategoryParamsDto, user: HUserDocument): Promise<ICategory> {
+    const category = await this.categoryRepository.findOneAndUpdate({
+      filter: {
+        _id: new Types.ObjectId(categoryId)
+      },
+      update: {
+        deletedAt: new Date(),
+        updatedBy: user._id
+      }
+    });
+
+    if (!category) {
+      throw new NotFoundException("Category not found");
+    }
+
+    this.productRepository.updateMany({
+      filter: {
+        categoryId: category._id
+      },
+      update: {
+        deletedAt: new Date(),
+        updatedBy: user._id
+      }
+    });
+
+    return category.toJSON();
+
   }
-});
-
-if (!category) {
-  throw new NotFoundException("Category not found");
-}
-
- this.productRepository.updateMany({
-  filter: {
-    categoryId: category._id
-  },
-  update: {
-    deletedAt: new Date(),
-    updatedBy: user._id
-  }
-});
-
-return category.toJSON();
-
-}
 }

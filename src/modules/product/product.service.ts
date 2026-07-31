@@ -4,10 +4,11 @@ import { UpdateProductDto, UpdateProductParamsDto } from './dto/update-product.d
 import { BrandRepository, CategoryRepository, ProductRepository } from 'src/common/repository';
 import { S3Service } from 'src/common/service';
 import { HUserDocument } from 'src/model';
-import { IFile, IProduct } from 'src/common/interfaces';
-import { Types } from 'mongoose';
+import { IFile, IPaginate, IProduct } from 'src/common/interfaces';
 import { randomUUID } from 'crypto';
 import { generateSlug } from 'src/common/utils';
+import { paginateDto } from 'src/common/dto';
+import { toObjectId } from 'src/common/utils/objectId';
 
 @Injectable()
 export class ProductService {
@@ -43,8 +44,10 @@ export class ProductService {
     }
 
   ): Promise<IProduct> {
-    brandId = new Types.ObjectId(brandId)
-    categoryId = new Types.ObjectId(categoryId)
+
+    brandId = toObjectId(brandId as unknown as string)
+    categoryId = toObjectId(categoryId as unknown as string);
+
 
     const category = await this.categoryRepository.findOne({ filter: { _id: categoryId } })
     if (!category) throw new NotFoundException("brand not Exist")
@@ -79,7 +82,7 @@ export class ProductService {
         brandId, categoryId, description,
         name, originalPrice, salePrice, discountPercent,
         finalPrice, stock, productId, image, gallery,
-        creadedBy: user._id
+        createdBy: user._id
       }
     })
 
@@ -95,8 +98,27 @@ export class ProductService {
     return product.toJSON();
   }
 
-  findAll() {
-    return `This action returns all product`;
+  async findAll({ page, size, search }: paginateDto): Promise<IPaginate<IProduct>> {
+
+    const result = await this.productRepository.paginate({
+      page,
+      size,
+      filter: {
+
+        ...(search ? {
+          $or: [
+            { name: { $regex: search, options: "i" } },
+            { slug: { $regex: search, options: "i" } },
+            { description: { $regex: search, options: "i" } },
+          ]
+        } : {})
+      },
+      options: {
+        populate: [{ path: "createdBy" }]
+      }
+    })
+
+    return result;
   }
 
   findOne(id: number) {
@@ -216,22 +238,22 @@ export class ProductService {
     return updateProduct.toJSON();
   }
 
- async remove({ productId }: UpdateProductParamsDto, user: HUserDocument): Promise<IProduct> {
+  async remove({ productId }: UpdateProductParamsDto, user: HUserDocument): Promise<IProduct> {
 
     const product = await this.productRepository.findOneAndUpdate({
-        filter: {
-            _id: productId
-        },
-        update: {
-            deletedAt: new Date(),
-            updatedBy: user._id
-        }
+      filter: {
+        _id: productId
+      },
+      update: {
+        deletedAt: new Date(),
+        updatedBy: user._id
+      }
     })
 
     if (!product) {
-        throw new NotFoundException("Product not Exist")
+      throw new NotFoundException("Product not Exist")
     }
 
     return product.toJSON()
-}
+  }
 }

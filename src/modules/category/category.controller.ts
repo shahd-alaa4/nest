@@ -51,12 +51,12 @@ export class CategoryController {
     return this.categoryService.findOne(+id);
   }
 
-@Auth([RoleEnum.ADMIN])
-@Delete(':categoryId')
-remove(
-  @User() user: HUserDocument,
-  @Param() params: UpdateCategoryParamsDto,
-) {
-  return this.categoryService.remove(params,user);
-}
+  @Auth([RoleEnum.ADMIN])
+  @Delete(':categoryId')
+  remove(
+    @User() user: HUserDocument,
+    @Param() params: UpdateCategoryParamsDto,
+  ) {
+    return this.categoryService.remove(params, user);
+  }
 }

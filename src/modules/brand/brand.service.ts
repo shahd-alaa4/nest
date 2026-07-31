@@ -44,7 +44,7 @@ export class BrandService {
       data: {
         name,
         image,
-        creadedBy: user._id,
+        createdBy: user._id,
       },
     });
 
@@ -99,31 +99,31 @@ export class BrandService {
     return brand.toJSON()
   }
 
-async remove({ brandId }: UpdateBrandParamsDto, user: HUserDocument): Promise<IBrand> {
+  async remove({ brandId }: UpdateBrandParamsDto, user: HUserDocument): Promise<IBrand> {
 
     const brand = await this.brandRepository.findOneAndUpdate({
-        filter:{
-            _id:brandId
-        },
-        update:{
-            deletedAt:new Date(),
-            updatedBy:user._id
-        }
+      filter: {
+        _id: brandId
+      },
+      update: {
+        deletedAt: new Date(),
+        updatedBy: user._id
+      }
     })
 
-    if(!brand){
-        throw new NotFoundException("Brand not Exist")
+    if (!brand) {
+      throw new NotFoundException("Brand not Exist")
     }
 
     await this.productRepository.updateMany({
-        filter:{
-            brandId
-        },
-        update:{
-            deletedAt:new Date()
-        }
+      filter: {
+        brandId
+      },
+      update: {
+        deletedAt: new Date()
+      }
     })
 
     return brand.toJSON()
-}
+  }
 }

@@ -1,9 +1,13 @@
-import { Controller, Get, Req, Res } from '@nestjs/common';
+import { Controller, Get, Inject, Req, Res, UseInterceptors } from '@nestjs/common';
 import { AppService } from './app.service';
 import { pipeline } from "node:stream"
 import { promisify } from "node:util"
 import type { Request, Response } from 'express';
 import { S3Service } from './common/service/s3.service';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
+import { CustomCacheInterceptor } from './common/interceptor/cache.interceptor';
+import { ttl } from './common/decorator';
 
 const s3WriteStream = promisify(pipeline)
 
@@ -11,13 +15,17 @@ const s3WriteStream = promisify(pipeline)
 @Controller()
 export class AppController {
   constructor(
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
     private readonly s3Service: S3Service,
     private readonly appService: AppService,
   ) { }
 
+  @ttl(30)
+  @UseInterceptors(CustomCacheInterceptor)
   @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  getHello() {
+    const data = Date.now()
+    return data
   }
 
 

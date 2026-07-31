@@ -10,6 +10,7 @@ import * as express from 'express'
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors()
+  app.use("/order/webhook", express.raw({ type: 'application/json' }))
   app.use("/upload", express.static(resolve(`./uploads`)))
   app.useGlobalInterceptors(new WatchInterceptor(), new LanguageInterceptor(), new TransformInterceptor())
   // app.use(defaultLanguage)
